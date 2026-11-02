@@ -93,6 +93,8 @@ char *g_class_docstring = NULL;
 //and binary_argument_t
 unsigned int g_debug_id_count = 0;
 
+stack_type *g_excp_handlers_to_be_freed = NULL;
+
 extern OBJECT_PTR NIL;
 extern OBJECT_PTR MESSAGE_SEND;
 extern OBJECT_PTR SMALLTALK;
@@ -1015,12 +1017,11 @@ void cleanup_for_repl()
   while(!stack_is_empty(g_exception_environment))
   {
     exception_handler_t *eh = (exception_handler_t *)stack_pop(g_exception_environment);
-    //TODO: freeing the exception handler results in premature freeing of underlying
-    //objects; need to revisit this
-    //free_exception_handler(eh);
-    //hashtable_put(g_freed_pointers, (void *)eh, (void *)1);
-    //free(eh);
+    stack_push(g_excp_handlers_to_be_freed, (void *)eh);
   }
+
+  if(!g_eval_from_debugger)
+    stack_empty(g_exception_environment);
 
   stack_empty(g_exception_contexts);
 
@@ -1126,6 +1127,7 @@ int main(int argc, char **argv)
 
   g_freed_pointers = hashtable_create(1000001);
   g_compiler_memory_objects = stack_create();
+  g_excp_handlers_to_be_freed = stack_create();
 
   if(argc == 1) //no image
   {

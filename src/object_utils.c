@@ -110,6 +110,8 @@ extern unsigned int nof_autocomplete_words;
 
 extern stack_type *g_message_type_hierarchy;
 
+extern stack_type *g_excp_handlers_to_be_freed;
+
 //this version is for use by cleanup() and its callees;
 //the validation check would fail if the underlying
 //objects have already been freed
@@ -149,7 +151,7 @@ uintptr_t object_alloc(int size, int tag)
     exit(1);
   }
 
-  stack_push(g_compiler_memory_objects, (void *)(ret+tag));
+  stack_push(g_compiler_memory_objects, (void *)((uintptr_t)ret+tag));
   
   return (uintptr_t)ret;
 }
@@ -1274,8 +1276,6 @@ void free_object_ptr(OBJECT_PTR obj)
   if(hashtable_get(g_freed_pointers, (void *)obj))
     return;
 
-  hashtable_put(g_freed_pointers, (void *)obj, (void *)1);
-
   if(IS_CONS_OBJECT(obj))
   {
     uintptr_t ptr = extract_ptr_no_validation_check(obj);
@@ -1306,7 +1306,14 @@ void free_object_ptr(OBJECT_PTR obj)
     free_object_ptr(extract_ptr_no_validation_check(obj) + CONS_TAG);
   }
   else if(IS_FLOAT_OBJECT(obj))
-    free((double *)extract_ptr_no_validation_check(obj));
+  {
+    double *f = (double *)extract_ptr_no_validation_check(obj);
+    if(!hashtable_get(g_freed_pointers, (void *)f))
+    {
+      hashtable_put(g_freed_pointers, (void *)f, (void *)1);
+      free(f);
+    }
+  }
   else if(IS_OBJECT_OBJECT(obj))
   {
     object_t *obj_int = (object_t *)extract_ptr_no_validation_check(obj);
@@ -1337,20 +1344,24 @@ void free_object_ptr(OBJECT_PTR obj)
   {
     native_fn_obj_t *nf_obj = (native_fn_obj_t *)extract_ptr_no_validation_check(obj);
 
-    //this native fn object wasn't already freed
-    if(!hashtable_get(g_freed_pointers, (void *)nf_obj))
-    {
-      nativefn nf = nf_obj->nf;
-      if(nf != (nativefn)message_send &&
-	 nf != (nativefn)message_send_super &&
-	 nf != (nativefn)new_object_internal &&
-	 nf != (nativefn)identity_function)
-      {
-	hashtable_put(g_freed_pointers, (void *)nf_obj, (void *)1);
-	free(nf_obj);
-      }
-    }
+    if(hashtable_get(g_freed_pointers, (void *)nf_obj))
+      return;
+
+    nativefn nf = nf_obj->nf;
+
+    if(nf == (nativefn)message_send ||
+       nf == (nativefn)message_send_super ||
+       nf == (nativefn)new_object_internal ||
+       nf == (nativefn)identity_function)
+      return;
+
+    hashtable_put(g_freed_pointers, (void *)nf_obj, (void *)1);
+    free(nf_obj);
   }
+  else
+    assert(false);
+
+  hashtable_put(g_freed_pointers, (void *)obj, (void *)1);
 }
 
 void free_native_fn_object_of_closure(OBJECT_PTR obj)
@@ -1533,6 +1544,18 @@ void free_package(smalltalk_package_t *pkg)
   free(pkg);
 }
 
+//this is to free the native_fn_obj_t objects
+//associated with g_idclo, g_msg_snd_closure,
+//et al
+void free_native_fn_obj(OBJECT_PTR closure)
+{
+  assert(IS_CLOSURE_OBJECT(closure));
+  OBJECT_PTR list_form = extract_ptr_no_validation_check(closure) + CONS_TAG;
+  native_fn_obj_t *nf_obj = (native_fn_obj_t *)extract_ptr_no_validation_check(first(list_form));
+  hashtable_put(g_freed_pointers, (void *)nf_obj, (void *)1);
+  free(nf_obj);
+}
+
 void cleanup()
 {
   unsigned int i;
@@ -1604,10 +1627,17 @@ void cleanup()
   free_object_ptr(g_debug_cont);
 
   free_object_ptr(g_message_selector);
+
+  free_native_fn_obj(g_msg_snd_closure);
+  free_native_fn_obj(g_msg_snd_super_closure);
+  free_native_fn_obj(g_idclo);
+  free_native_fn_obj(g_new_object_closure);
+
   free_closure(g_msg_snd_closure);
   free_closure(g_msg_snd_super_closure);
   free_closure(g_idclo);
   free_closure(g_new_object_closure);
+
   free_object_ptr(g_compile_time_method_selector);
   free_object_ptr(g_run_till_cont);
 
@@ -1673,14 +1703,25 @@ void cleanup()
     void *ptr = stack_pop(g_compiler_memory_objects);
 
     if(!hashtable_get(g_freed_pointers, ptr))
-    {
-      hashtable_put(g_freed_pointers, ptr, (void *)1);
       free_object_ptr((OBJECT_PTR)ptr);
-    }
   }
 
   stack_empty(g_compiler_memory_objects);
+  free(g_compiler_memory_objects);
   g_compiler_memory_objects = NULL;
+  //
+
+  //free the exception handlers in g_exception_environment
+  while(!stack_is_empty(g_excp_handlers_to_be_freed))
+  {
+    exception_handler_t *eh = (exception_handler_t *)stack_pop(g_excp_handlers_to_be_freed);
+
+    free_exception_handler(eh);
+    free(eh);
+  }
+  stack_empty(g_excp_handlers_to_be_freed);
+  free(g_excp_handlers_to_be_freed);
+  g_excp_handlers_to_be_freed = NULL;
   //
 
   hashtable_delete(g_freed_pointers);
