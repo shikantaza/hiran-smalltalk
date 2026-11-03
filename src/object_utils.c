@@ -1552,8 +1552,11 @@ void free_native_fn_obj(OBJECT_PTR closure)
   assert(IS_CLOSURE_OBJECT(closure));
   OBJECT_PTR list_form = extract_ptr_no_validation_check(closure) + CONS_TAG;
   native_fn_obj_t *nf_obj = (native_fn_obj_t *)extract_ptr_no_validation_check(first(list_form));
-  hashtable_put(g_freed_pointers, (void *)nf_obj, (void *)1);
-  free(nf_obj);
+  if(!hashtable_get(g_freed_pointers, (void *)nf_obj))
+  {
+    hashtable_put(g_freed_pointers, (void *)nf_obj, (void *)1);
+    free(nf_obj);
+  }
 }
 
 void cleanup()
@@ -1715,10 +1718,9 @@ void cleanup()
   while(!stack_is_empty(g_excp_handlers_to_be_freed))
   {
     exception_handler_t *eh = (exception_handler_t *)stack_pop(g_excp_handlers_to_be_freed);
-
     free_exception_handler(eh);
-    free(eh);
   }
+
   stack_empty(g_excp_handlers_to_be_freed);
   free(g_excp_handlers_to_be_freed);
   g_excp_handlers_to_be_freed = NULL;
