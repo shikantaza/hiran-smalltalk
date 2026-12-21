@@ -1,34 +1,18 @@
 # About
 
-This is an attempt at building a Smalltalk system by repurposing the [pLisp](https://github.com/shikantaza/pLisp/) infrastructure. The project is in its early days, so there is not much to see yet, except for a bare bones UI (Transcript, Workspace, Class Browser, and Debugger) with these features:
+Hiran Smalltalk is an attempt at building a Smalltalk system by repurposing the [pLisp](https://github.com/shikantaza/pLisp/) infrastructure. Most of the features expected in a Smalltalk system have been built, except for the class library, which is a work-in-progress.
 
-* Class creation, with integers, arrays, and user-created objects permitted as instance and shared variables
-   
-  `Smalltalk createClass: #MyClass`
-  
-  `Smalltalk createClass: #MyClass parentClass: ParentClass`
-  
-  `Smalltalk addClassMethod: #hello toClass: MyClass withBody: [ 42 ]`
-  
-  `Smalltalk createClass: #Fact`
-  
-  `Smalltalk addClassMethod: #fact: toClass: Fact withBody:
-      [ :n | (n = 0) ifTrue: [ ^ 1]. ^ (n * (self fact: (n - 1))) ]`
-  
-* Global objects
- 
-  `Smalltalk createGlobal: #x valued: 42`
+# Features
 
-  `Smalltalk createGlobal: #x`
+* Transcript, Workspace, System Browser
+* Debugger that supports the various language features related to exceptions
+* Object Inspector
+* Loading and saving images
+* Code autocomplete
+* File Browser
+* Top-level variables
 
-* Integer operations (+, -, *, /)
-* `Transcript>>show:` and `Transcript>>cr` for printing things to the Transcript window
-* Exception handling (`signal/return/resume/retry/pass/outer/resignalAs`)
-* Debugger with step into, step over, and step out of functionality
-* Basic block operations (`value, value:, on:do:, ensure:, ifCurtailed:`)
-* Arrays (`new:, at:put:, at:, size, do:`)
-
-The target platform is x86_64 Linux for the first version.
+The documentation is sparse at this point. The target platform is x86_64 Linux for the first version.
 
 # Prerequisites
 
@@ -55,4 +39,4 @@ Navigate to the directory where the project has been cloned and run these comman
 3. make
 4. make install
 
-This will create an executable called 'smalltalk'.
+This will create an executable called 'hiran'.
