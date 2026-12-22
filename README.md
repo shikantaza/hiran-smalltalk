@@ -8,9 +8,10 @@ Hiran Smalltalk is an attempt at building a Smalltalk system by repurposing the 
 * Debugger that supports the various language features related to exceptions
 * Object Inspector
 * Loading and saving images
-* Code autocomplete
+* Syntax highlighting and autocomplete
 * File Browser
 * Top-level variables
+* Hierarchical package/namespace system
 
 The documentation is sparse at this point. The target platform is x86_64 Linux for the first version.
 
