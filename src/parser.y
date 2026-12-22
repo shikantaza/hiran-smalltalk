@@ -1,18 +1,20 @@
 /**
   Copyright 2026 Rajesh Jayaprakash <rajesh.jayaprakash@protonmail.com>
 
-  This is free software: you can redistribute it and/or modify
+  This file is part of Hiran Smalltalk.
+
+  Hiran Smalltalk is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
   the Free Software Foundation, either version 3 of the License, or
   (at your option) any later version.
 
-  It is distributed in the hope that it will be useful,
+  Hiran Smalltalk is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU General Public License for more details.
 
   You should have received a copy of the GNU General Public License
-  along with this file.  If not, see <http://www.gnu.org/licenses/>.
+  along with Hiran Smalltalk. If not, see <http://www.gnu.org/licenses/>.
 **/
 
 %{
@@ -1131,9 +1133,9 @@ int main(int argc, char **argv)
 
   if(argc == 1) //no image
   {
-    if(access("smalltalk.image", F_OK) != -1)
+    if(access("hiran.image", F_OK) != -1)
     {
-      loaded_image_file_name = GC_strdup("smalltalk.image");
+      loaded_image_file_name = GC_strdup("hiran.image");
       initialize_pre_image();
       load_from_image(loaded_image_file_name);
       initialize_pass2();
@@ -1197,12 +1199,12 @@ int main(int argc, char **argv)
   {
     action_triggering_window = transcript_window;
 
-    show_info_dialog("Default image file 'smalltalk.image' not found in the current " \
+    show_info_dialog("Default image file 'hiran.image' not found in the current " \
 		     "directory. Working with an image is faster and more convenient, " \
 		     "as the core library doesn't have to be recompiled each time " \
 		     "the system is invoked. You can create the image file by choosing " \
 		     "the 'Save image' option in the Transcript window. " \
-		     "If you name your image file as 'smalltalk.image', the system will use " \
+		     "If you name your image file as 'hiran.image', the system will use " \
 		     "this file automatically.");
   }
 
