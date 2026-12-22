@@ -37,6 +37,6 @@ Navigate to the directory where the project has been cloned and run these comman
 1. sh ./autogen.sh
 2. ./configure LLVMDIR=<clang 11.0 directory>
 3. make
-4. make install
+4. sudo make install
 
-This will create an executable called 'hiran'.
+This will create an executable called 'hiran' in /usr/local/bin.
