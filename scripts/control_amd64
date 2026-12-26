@@ -1,0 +1,9 @@
+Package: hiran
+Version: 0.1.0-1
+Section: base
+Priority: optional
+Architecture: amd64
+Depends: libgtk-3-0 (>= 3.4.2), libgtksourceview-3.0-1 (>= 3.4.2), libffi6 (>= 3.0.10), libzip5 (>= 4.0.0), libncurses6 (>= 5.0.0)
+Maintainer: Rajesh Jayaprakash <rajesh.jayaprakash@pm.me>
+Description: Hiran Smalltalk
+ Yet another Smalltalk

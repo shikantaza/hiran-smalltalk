@@ -28,7 +28,7 @@ The documentation is sparse at this point. The target platform is x86_64 Linux f
 * g++
 * libgtk-3-dev
 * libgtksourceview-3.0-dev
-* libffi
+* libffi-dev
 * libzip-dev
     
 # Build Instructions
