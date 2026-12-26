@@ -41,3 +41,5 @@ Navigate to the directory where the project has been cloned and run these comman
 4. sudo make install
 
 This will create an executable called 'hiran' in /usr/local/bin.
+
+There is also a deb file in the 'downloads/linux' folder that can be used for the installation (*note: this has not been tested yet as my development machine runs Manjaro*).
