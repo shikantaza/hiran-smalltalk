@@ -1,21 +1,23 @@
 # Copyright 2026 Rajesh Jayaprakash <rajesh.jayaprakash@protonmail.com>
 
-# This is free software: you can redistribute it and/or modify
+# This file is part of Hiran Smalltalk.
+
+# Hiran Smalltlak is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 
-# It is distributed in the hope that it will be useful,
+# Hiran Smalltalk is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 
 # You should have received a copy of the GNU General Public License
-# along with this file.  If not, see <http://www.gnu.org/licenses/>.
+# along with Hiran Smalltalk.  If not, see <http://www.gnu.org/licenses/>.
 
 AC_ARG_VAR(LLVMDIR, "Directory in which LLVM and Clang are installed")
 
-AC_INIT([smalltalk], [0.1.0], [rajesh.jayaprakash@protonmail.com], [smalltalk], [https://github.com/shikantaza/smalltalk])
+AC_INIT([hiran], [0.1.0], [rajesh.jayaprakash@protonmail.com], [hiran], [https://github.com/shikantaza/hiran-smalltalk])
 AC_PREREQ([2.68])
 AC_CONFIG_SRCDIR([src/compiler.c])
 AC_CONFIG_HEADERS([config.h])
