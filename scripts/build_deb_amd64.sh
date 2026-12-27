@@ -9,7 +9,7 @@ mkdir -p $pkg/usr/local/bin
 mkdir -p $pkg/usr/local/lib
 mkdir -p $pkg/usr/local/share/hiran/icons
 
-cp ../hiran $pkg/usr/local/bin
+cp ../.libs/hiran $pkg/usr/local/bin
 
 cp ../.libs/libsmalltalkjitllvm.a $pkg/usr/local/lib
 cp ../libsmalltalkjitllvm.la $pkg/usr/local/lib
