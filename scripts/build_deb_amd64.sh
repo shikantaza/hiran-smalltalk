@@ -16,6 +16,8 @@ cp ../libsmalltalkjitllvm.la $pkg/usr/local/lib
 cp ../.libs/libsmalltalkjitllvm.so $pkg/usr/local/lib
 
 cp ../data/smalltalk.lang $pkg/usr/local/share/hiran
+cp ../lib/smalltalk.st $pkg/usr/local/share/hiran
+cp ../lib/smalltalk2.st $pkg/usr/local/share/hiran
 cp ../icons/* $pkg/usr/local/share/hiran/icons
 
 mkdir -p $pkg/DEBIAN
